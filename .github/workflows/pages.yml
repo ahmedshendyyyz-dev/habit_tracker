@@ -1,5 +1,7 @@
 # Publishes the app (the public folder) to GitHub Pages every time main is pushed.
 # One-time setup on GitHub: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+# Two jobs, as in GitHub's own template: the deploy job only starts once the build job's upload
+# has finished, which avoids "No artifacts named github-pages were found" when both ran in one job.
 name: Publish to GitHub Pages
 
 on:
@@ -14,14 +16,11 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       # The tests must pass before anything is published.
@@ -33,5 +32,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
