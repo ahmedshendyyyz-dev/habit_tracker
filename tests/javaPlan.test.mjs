@@ -30,7 +30,7 @@ test('course tasks link to a real course and the goal; project tasks link to a p
     assert.ok(task.goalId === built.goal.id || projectIds.has(task.projectId), task.title);
     if (/\((Must do|Do after)\)/.test(task.notes)) assert.match(task.notes, /^https?:\/\//m);
   }
-  assert.equal(built.courses.length, 29);
+  assert.equal(built.courses.length, 39);
   assert.equal(built.goal.milestones.length, 7);
   assert.equal(built.goal.targetDate, '2027-06-01');
 });
@@ -54,11 +54,11 @@ test('adding the plan saves it once and refuses a second time', async () => {
   assert.equal(plan.planAdded(), false);
   await plan.addJavaPlan();
   assert.equal(plan.planAdded(), true);
-  assert.equal(store.items('courses').length, 29);
+  assert.equal(store.items('courses').length, 39);
   assert.equal(store.items('projects').length, 2);
   assert.equal(server.items.goals.length, 2);
   await assert.rejects(plan.addJavaPlan(), /already/);
-  assert.equal(store.items('courses').length, 29);
+  assert.equal(store.items('courses').length, 39);
 });
 
 test('removing the plan keeps your own entries and unlinks them', async () => {

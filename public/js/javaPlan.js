@@ -34,7 +34,17 @@ const COURSES = {
   k8s: { title: 'Kubernetes Crash Course (TechWorld with Nana)', platform: 'YouTube', link: yt('TechWorld with Nana Kubernetes Crash Course for Absolute Beginners'), role: 'Must do', weeks: '15' },
   aws: { title: 'AWS Cloud Practitioner course, selected parts (freeCodeCamp)', platform: 'YouTube', link: yt('freeCodeCamp AWS Certified Cloud Practitioner Certification Course CLF-C02'), role: 'Must do', weeks: '16' },
   springai: { title: 'AI for Java Developers: Spring AI workshop (Dan Vega)', platform: 'YouTube', link: yt('Dan Vega AI for Java Developers Full Course Spring AI'), role: 'Must do', weeks: '16' },
-  claudecode: { title: 'Claude Code in Action (Anthropic Academy)', platform: 'Anthropic Academy', link: 'https://anthropic.skilljar.com/', role: 'Do after', weeks: '17' },
+  aicap: { title: 'AI capabilities and limitations (Claude Academy)', platform: 'Claude Academy', link: 'https://academy.claude.com/', role: 'Must do', weeks: '2' },
+  cc101: { title: 'Claude Code 101 (Claude Academy)', platform: 'Claude Academy', link: 'https://academy.claude.com/collections/build-with-claude', role: 'Must do', weeks: '5' },
+  claudecode: { title: 'Claude Code in Action (Claude Academy)', platform: 'Claude Academy', link: 'https://academy.claude.com/collections/build-with-claude', role: 'Must do', weeks: '5' },
+  skills: { title: 'Claude Code skills tutorials (Claude Academy)', platform: 'Claude Academy', link: 'https://academy.claude.com/collections/build-with-claude', role: 'Do after', weeks: '5' },
+  subagents: { title: 'Introduction to subagents (Claude Academy)', platform: 'Claude Academy', link: 'https://academy.claude.com/collections/build-with-claude', role: 'Do after', weeks: '12' },
+  platform101: { title: 'Claude Platform 101 (Claude Academy)', platform: 'Claude Academy', link: 'https://academy.claude.com/products/platform', role: 'Must do', weeks: '16' },
+  claudeapi: { title: 'Building with the Claude API (Claude Academy)', platform: 'Claude Academy', link: 'https://academy.claude.com/products/platform', role: 'Must do', weeks: '17' },
+  evals: { title: 'Introduction to evals (Claude Academy)', platform: 'Claude Academy', link: 'https://academy.claude.com/products/platform', role: 'Must do', weeks: '17' },
+  articles: { title: 'Anthropic engineering articles on agents (linked from Claude Academy)', platform: 'anthropic.com', link: 'https://academy.claude.com/products/platform', role: 'Do after', weeks: '18–19' },
+  mcp: { title: 'Introduction to Model Context Protocol (Claude Academy)', platform: 'Claude Academy', link: 'https://academy.claude.com/products/platform', role: 'Must do', weeks: '20' },
+  mcpadv: { title: 'Model Context Protocol: Advanced topics (Claude Academy)', platform: 'Claude Academy', link: 'https://academy.claude.com/products/platform', role: 'Do after', weeks: '20' },
   sysdesign: { title: 'System Design Concepts Course and Interview Prep (freeCodeCamp)', platform: 'YouTube', link: yt('freeCodeCamp System Design Concepts Course and Interview Prep'), role: 'Must do', weeks: '10–18' },
   patterns: { title: 'Design Patterns in OOP (Christopher Okhravi)', platform: 'YouTube', link: yt('Christopher Okhravi Design Patterns in Object Oriented Programming'), role: 'Must do', weeks: '18–19' },
   refguru: { title: 'Refactoring.Guru Design Patterns', platform: 'Website', link: 'https://refactoring.guru/design-patterns', role: 'Do after', weeks: '19' },
@@ -106,6 +116,21 @@ const N = {
     '1. What did I finish this week, and what did I skip?',
     '2. What was hardest, and what will I repeat?',
     '3. Am I on schedule? If not, which tasks move to next week?',
+  ].join('\n'),
+  claudeMd: [
+    'Create CLAUDE.md in the repo root with:',
+    '- What the project is (one paragraph) and the stack (Java 21, Spring Boot 3, PostgreSQL).',
+    '- Commands: how to build, run and test (./mvnw test).',
+    '- Rules: money is BigDecimal, every endpoint gets a test, errors go through @ControllerAdvice, no secrets in code.',
+    '- Where things live: controllers, services, repositories, migrations.',
+    'Then ask Claude Code to explain the project back to you, to check it understood.',
+  ].join('\n'),
+  howAI: [
+    'Add a short README section, honest and specific:',
+    '- Which tools you used (Claude Code, Copilot) and for what (tests, boilerplate, reviews).',
+    '- What you wrote yourself (the transfer logic, the locking).',
+    '- One mistake the AI made and how your tests or review caught it.',
+    'This is the proof SIHAMCO and SPICE asked for in their posts.',
   ].join('\n'),
   javaQuestions: [
     '1. What is the difference between == and equals()?',
@@ -229,8 +254,8 @@ const WEEKS = [
     [['c', 'Bro Code Java: finish the remaining chapters', 'brocode'], ['c', 'Princeton: Stacks and Queues lectures', 'princeton']],
     [['g', 'Java 21 practice: write the 5 small programs in the notes', null, N.fivePrograms], ['c', 'Princeton: Elementary Sorts lectures', 'princeton']],
     [['c', 'Princeton: start Deques and Randomized Queues', 'princeton'], ['g', 'Collections and streams: the 10 exercises in the notes', null, N.tenExercises]],
-    [['c', 'Princeton: finish Deques and Randomized Queues', 'princeton']],
-    [['c', 'Princeton: Mergesort lectures', 'princeton'], ['g', 'Weekly review', null, N.review]],
+    [['c', 'Princeton: finish Deques and Randomized Queues', 'princeton'], ['c', 'Claude Academy: AI capabilities and limitations, lessons 1–7', 'aicap']],
+    [['c', 'Princeton: Mergesort lectures', 'princeton'], ['c', 'Claude Academy: AI capabilities and limitations, lessons 8–13 and the quiz', 'aicap'], ['g', 'Weekly review', null, N.review]],
   ],
   // Week 3 · 3–7 Jan: SQL
   [
@@ -253,8 +278,8 @@ const WEEKS = [
     [['c', 'Princeton: Geometric Applications of BSTs lectures', 'princeton'], ['c', 'Missing Semester: Shell lecture', 'missing']],
     [['c', 'Princeton: Hash Tables lectures (end of Part I)', 'princeton'], ['c', 'Missing Semester: Version Control (Git) lecture', 'missing']],
     [['c', 'DSA Patterns for LeetCode Interviews: first half', 'dsapatterns'], ['c', 'Missing Semester: Debugging and Profiling lecture', 'missing']],
-    [['c', 'DSA Patterns for LeetCode Interviews: second half', 'dsapatterns'], ['w', 'Create the wallet-api GitHub repo with a README outline']],
-    [['g', 'Fundamentals check: answer the questions in the notes without looking anything up', null, N.fundCheck], ['g', 'Weekly review: mark the "Fundamentals done" milestone', null, N.review]],
+    [['c', 'DSA Patterns for LeetCode Interviews: second half', 'dsapatterns'], ['w', 'Create the wallet-api GitHub repo with a README outline'], ['c', 'Claude Academy: Claude Code 101 (install Claude Code while you watch)', 'cc101']],
+    [['g', 'Fundamentals check: answer the questions in the notes without looking anything up', null, N.fundCheck], ['c', 'Claude Academy: Claude Code in Action', 'claudecode'], ['c', 'Claude Academy: skills tutorials (What are skills? and Creating your first skill)', 'skills'], ['g', 'Weekly review: mark the "Fundamentals done" milestone', null, N.review]],
   ],
   // Week 6 · 24–28 Jan: Spring Boot
   [
@@ -262,7 +287,7 @@ const WEEKS = [
     [['c', 'Amigoscode Spring Boot: layers, dependency injection, configuration', 'springboot']],
     [['c', 'Amigoscode Spring Boot: database and repositories', 'springboot'], ['w', 'Generate the Spring Boot 3 project (Java 21, Web, JPA, PostgreSQL, Validation)']],
     [['c', 'Amigoscode Spring Boot: finish', 'springboot'], ['w', 'User entity and repository; connect to PostgreSQL']],
-    [['w', 'Flyway migrations for users, wallets, transactions'], ['c', 'Hussein Nasser: one video on request/response and REST', 'hussein']],
+    [['w', 'Flyway migrations for users, wallets, transactions'], ['c', 'Hussein Nasser: one video on request/response and REST', 'hussein'], ['w', 'Write a CLAUDE.md for wallet-api (what to put in it is in the notes)', null, N.claudeMd]],
   ],
   // Week 7 · 31 Jan – 4 Feb: JPA and the first endpoints
   [
@@ -270,7 +295,7 @@ const WEEKS = [
     [['c', 'Spring Data JPA course: queries and paging', 'jpa'], ['w', 'GET /api/wallets/me and POST /api/wallets/me/topups']],
     [['c', 'Spring Data JPA course: finish', 'jpa'], ['w', 'Validation and one @ControllerAdvice error format']],
     [['w', 'GET /api/transactions with paging, newest first'], ['c', 'Hussein Nasser: one video on databases or connections', 'hussein']],
-    [['w', 'Write a short design note: why BigDecimal and NUMERIC(19,2)'], ['g', 'Weekly review', null, N.review]],
+    [['w', 'Write a short design note: why BigDecimal and NUMERIC(19,2)'], ['g', 'Sign up for the next free "Claude Code: Advanced" webinar on academy.claude.com'], ['g', 'Weekly review', null, N.review]],
   ],
   // Week 8 · 7–11 Feb: transfers, start applying
   [
@@ -302,15 +327,15 @@ const WEEKS = [
     [['c', 'Nana Docker Crash Course: finish', 'docker'], ['w', 'Dockerfile for the app']],
     [['w', 'docker-compose: app and PostgreSQL start with one command']],
     [['c', 'Nana GitHub Actions tutorial', 'actions']],
-    [['w', 'GitHub Actions: build and run all tests on every push'], ['g', 'Weekly review', null, N.review]],
+    [['w', 'GitHub Actions: build and run all tests on every push'], ['w', 'Add a Claude Code hook that runs the tests after Claude edits code'], ['g', 'Weekly review', null, N.review]],
   ],
   // Week 12 · 7–11 Mar: ship it (Eid al-Fitr falls around this week; move tasks if needed)
   [
     [['w', 'Deploy live (Render, Railway or AWS free tier)']],
     [['w', 'Check the live link end to end through Swagger UI']],
-    [['w', 'README: architecture diagram, how to run, live link, design decisions']],
+    [['w', 'README: architecture diagram, how to run, live link, design decisions'], ['w', 'README: add a "How I used AI" section', null, N.howAI]],
     [['g', 'Add the Wallet API and your GitHub link to your CV and LinkedIn']],
-    [['g', 'Mark the "Wallet API v1 live" milestone; weekly review', null, N.review]],
+    [['c', 'Claude Academy: Introduction to subagents', 'subagents'], ['g', 'Mark the "Wallet API v1 live" milestone; weekly review', null, N.review]],
   ],
   // Week 13 · 14–18 Mar: microservices
   [
@@ -342,21 +367,21 @@ const WEEKS = [
     [['c', 'AWS course: S3, RDS and networking basics', 'aws']],
     [['c', 'Dan Vega Spring AI workshop: first half', 'springai']],
     [['c', 'Dan Vega Spring AI workshop: finish', 'springai']],
-    [['a', 'Plan the AI feature: spending categories or a docs assistant; write the design note'], ['g', 'Weekly review', null, N.review]],
+    [['c', 'Claude Academy: Claude Platform 101', 'platform101'], ['a', 'Plan the AI feature: spending categories or a docs assistant; write the design note'], ['g', 'Weekly review', null, N.review]],
   ],
   // Week 17 · 11–15 Apr: build the AI project
   [
-    [['a', 'Spring AI setup: call the model from the wallet project']],
-    [['a', 'Build the main AI feature end to end']],
-    [['a', 'Tests and error handling for the AI feature; add it to the README']],
-    [['c', 'Anthropic Academy: Claude Code in Action', 'claudecode']],
-    [['c', 'System Design course: next section', 'sysdesign'], ['g', 'Mark the "Kafka, Redis and Spring AI added" milestone']],
+    [['a', 'Spring AI setup: call the model from the wallet project'], ['c', 'Building with the Claude API: lessons 1–17', 'claudeapi']],
+    [['a', 'Build the main AI feature end to end'], ['c', 'Building with the Claude API: lessons 18–34', 'claudeapi']],
+    [['a', 'Tests and error handling for the AI feature; add it to the README'], ['c', 'Building with the Claude API: lessons 35–50', 'claudeapi']],
+    [['c', 'Building with the Claude API: lessons 51–67 and the last quizzes', 'claudeapi']],
+    [['c', 'Introduction to evals: write a small eval for your AI feature', 'evals'], ['c', 'System Design course: next section', 'sysdesign'], ['g', 'Mark the "Kafka, Redis and Spring AI added" milestone']],
   ],
   // Week 18 · 18–22 Apr: system design
   [
     [['c', 'System Design course: load balancing and caching', 'sysdesign']],
     [['c', 'System Design course: databases, sharding and replication', 'sysdesign']],
-    [['c', 'System Design course: finish', 'sysdesign']],
+    [['c', 'System Design course: finish', 'sysdesign'], ['c', 'Read "Building effective agents" and "Writing effective tools for agents"', 'articles']],
     [['c', 'Okhravi Design Patterns: Strategy, Observer, Decorator', 'patterns']],
     [['c', 'Okhravi Design Patterns: Factory, Abstract Factory, Singleton', 'patterns'], ['g', 'Weekly review', null, N.review]],
   ],
@@ -366,13 +391,13 @@ const WEEKS = [
     [['c', 'Okhravi Design Patterns: finish; review each on Refactoring.Guru', 'refguru']],
     [['c', 'Design Software Systems Like a Senior Engineer: first half', 'senior']],
     [['c', 'Design Software Systems Like a Senior Engineer: finish', 'senior']],
-    [['w', 'Refactor one part of the wallet using a pattern you learned; write why'], ['g', 'Weekly review', null, N.review]],
+    [['w', 'Refactor one part of the wallet using a pattern you learned; write why'], ['c', 'Read "Effective context engineering for AI agents" and "Contextual retrieval"', 'articles'], ['g', 'Weekly review', null, N.review]],
   ],
   // Week 20 · 2–6 May: interview prep
   [
     [['c', 'Hussein Nasser: How to Become a Good Backend Engineer', 'goodbackend'], ['g', 'Interview prep: answer the 10 core Java questions in the notes out loud', null, N.javaQuestions]],
-    [['g', 'Interview prep: answer the 10 Spring Boot and JPA questions in the notes', null, N.springQuestions]],
-    [['g', 'Interview prep: answer the 8 SQL and index questions in the notes', null, N.sqlQuestions]],
+    [['g', 'Interview prep: answer the 10 Spring Boot and JPA questions in the notes', null, N.springQuestions], ['c', 'Claude Academy: Introduction to Model Context Protocol', 'mcp']],
+    [['g', 'Interview prep: answer the 8 SQL and index questions in the notes', null, N.sqlQuestions], ['c', 'Claude Academy: MCP Advanced topics', 'mcpadv']],
     [['g', 'Write 5 stories: Atos internship, Wallet API, a hard bug, a decision, what you did since graduating']],
     [['g', 'Mock interview 1: follow the format in the notes', null, N.mock], ['g', 'Weekly review', null, N.review]],
   ],
