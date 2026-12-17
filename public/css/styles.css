@@ -1112,3 +1112,5 @@ body.signed-out .topbar, body.signed-out .bottom-nav, body.signed-out .focus-pil
 @media (min-width: 768px) {
   .habit-page-row .habit-control { min-width: 144px; justify-content: flex-end; }
 }
+
+.error-text { color: var(--danger); }

@@ -69,20 +69,51 @@ function downloadBox() {
 
 /* ---------- Java Job Plan 2027 ---------- */
 
+// Gives up on a step that takes too long, so the button never stays stuck.
+const withTimeout = (promise, what) => Promise.race([
+  promise,
+  new Promise((_, reject) => setTimeout(() => reject(new Error(`${what} took longer than 45 seconds. Check your connection and try again.`)), 45000)),
+]);
+
+// Runs the steps one by one and shows each one in the box, so you can see where it stops.
+async function runPlanSteps(button, status, steps, doneMessage) {
+  button.disabled = true;
+  status.hidden = false;
+  status.className = 'muted';
+  try {
+    for (const [label, run] of steps) {
+      status.textContent = `${label}…`;
+      await withTimeout(run(), label);
+    }
+    status.textContent = doneMessage;
+    reloadSoon(doneMessage);
+  } catch (error) {
+    console.error('Java plan:', error);
+    status.className = 'error-text';
+    status.textContent = `Stopped at "${status.textContent.replace(/…$/, '')}": ${error.message || error}`;
+    button.disabled = false;
+  }
+}
+
 function javaPlanBox() {
   const counts = planCounts();
+  const status = h('p', { role: 'status', hidden: true });
   if (planAdded()) {
     return boxSection('Java Job Plan 2027', h('div', { class: 'box-body stack-sm' },
       h('p', {}, 'The plan is in your tracker: the goal "Get hired as a Java backend developer", the Wallet API and Spring AI projects, its courses in Learning, and a task for every study day.'),
       h('p', { class: 'muted' }, 'Removing it deletes only what the plan added, including the ticks you made on those tasks. Your own entries stay.'),
       h('div', { class: 'btn-row' }, h('button', {
         class: 'btn btn-danger', type: 'button',
-        onclick: async () => {
+        onclick: async (event) => {
+          const button = event.currentTarget;
           const yes = await confirmDialog({ title: 'Remove the Java plan?', message: 'Its goal, 2 projects, courses and tasks are deleted, including any ticks on them. A backup is saved first, under "Before a restore".', confirmLabel: 'Remove', danger: true });
           if (!yes) return;
-          try { await backend.restore(snapshot()); await removeJavaPlan(); reloadSoon('Java plan removed. Reloading…'); } catch (error) { toast(`Not removed: ${error.message}`, true); }
+          await runPlanSteps(button, status, [
+            ['Saving a backup', () => backend.restore(snapshot())],
+            ['Removing the plan', () => removeJavaPlan()],
+          ], 'Java plan removed. Reloading…');
         },
-      }, 'Remove the Java plan'))));
+      }, 'Remove the Java plan')), status));
   }
   return boxSection('Java Job Plan 2027', h('div', { class: 'box-body stack-sm' },
     h('p', {}, `Adds your plan to get hired by 1 June 2027: one goal with ${counts.milestones} milestones, the Wallet API and Spring AI projects, ${counts.courses} courses in Learning, and ${counts.tasks} tasks spread over ${counts.weeks} weeks, Sunday to Thursday, starting Sunday 20 December.`),
@@ -93,10 +124,12 @@ function javaPlanBox() {
         const button = event.currentTarget;
         const yes = await confirmDialog({ title: 'Add the Java plan?', message: `${counts.tasks} tasks, ${counts.courses} courses, 2 projects and a goal will be added. A backup is saved first.`, confirmLabel: 'Add the plan' });
         if (!yes) return;
-        button.disabled = true;
-        try { await backend.restore(snapshot()); await addJavaPlan(); reloadSoon('Java plan added. Reloading…'); } catch (error) { button.disabled = false; toast(`Not added: ${error.message}`, true); }
+        await runPlanSteps(button, status, [
+          ['Saving a backup', () => backend.restore(snapshot())],
+          ['Adding the plan', () => addJavaPlan()],
+        ], 'Java plan added. Reloading…');
       },
-    }, 'Add the Java plan'))));
+    }, 'Add the Java plan')), status));
 }
 
 /* ---------- Restore ---------- */
