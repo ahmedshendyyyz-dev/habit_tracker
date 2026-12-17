@@ -75,6 +75,17 @@ const withTimeout = (promise, what) => Promise.race([
   new Promise((_, reject) => setTimeout(() => reject(new Error(`${what} took longer than 45 seconds. Check your connection and try again.`)), 45000)),
 ]);
 
+// Saves a copy of everything to this device. Instant, and works without a connection.
+function downloadCopy(label) {
+  const blob = new Blob([JSON.stringify(snapshot(), null, 2)], { type: 'application/json' });
+  const link = h('a', { href: URL.createObjectURL(blob), download: `habit_tracker-${label}-${new Date().toISOString().slice(0, 10)}.json` });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  return Promise.resolve();
+}
+
 // Runs the steps one by one and shows each one in the box, so you can see where it stops.
 async function runPlanSteps(button, status, steps, doneMessage) {
   button.disabled = true;
@@ -106,10 +117,10 @@ function javaPlanBox() {
         class: 'btn btn-danger', type: 'button',
         onclick: async (event) => {
           const button = event.currentTarget;
-          const yes = await confirmDialog({ title: 'Remove the Java plan?', message: 'Its goal, 2 projects, courses and tasks are deleted, including any ticks on them. A backup is saved first, under "Before a restore".', confirmLabel: 'Remove', danger: true });
+          const yes = await confirmDialog({ title: 'Remove the Java plan?', message: 'Its goal, 2 projects, courses and tasks are deleted, including any ticks on them. A copy of your data is downloaded to this device first.', confirmLabel: 'Remove', danger: true });
           if (!yes) return;
           await runPlanSteps(button, status, [
-            ['Saving a backup', () => backend.restore(snapshot())],
+            ['Downloading a backup copy', () => downloadCopy('before-removing-java-plan')],
             ['Removing the plan', () => removeJavaPlan()],
           ], 'Java plan removed. Reloading…');
         },
@@ -117,15 +128,15 @@ function javaPlanBox() {
   }
   return boxSection('Java Job Plan 2027', h('div', { class: 'box-body stack-sm' },
     h('p', {}, `Adds your plan to get hired by 1 June 2027: one goal with ${counts.milestones} milestones, the Wallet API and Spring AI projects, ${counts.courses} courses in Learning, and ${counts.tasks} tasks spread over ${counts.weeks} weeks, Sunday to Thursday, starting Sunday 20 December.`),
-    h('p', { class: 'muted' }, 'A backup of everything you have now is saved first, under "Before a restore". You can remove the plan again from here.'),
+    h('p', { class: 'muted' }, 'A copy of everything you have now is downloaded to this device first. You can remove the plan again from here.'),
     h('div', { class: 'btn-row' }, h('button', {
       class: 'btn btn-primary', type: 'button',
       onclick: async (event) => {
         const button = event.currentTarget;
-        const yes = await confirmDialog({ title: 'Add the Java plan?', message: `${counts.tasks} tasks, ${counts.courses} courses, 2 projects and a goal will be added. A backup is saved first.`, confirmLabel: 'Add the plan' });
+        const yes = await confirmDialog({ title: 'Add the Java plan?', message: `${counts.tasks} tasks, ${counts.courses} courses, 2 projects and a goal will be added. A copy of your data is downloaded to this device first.`, confirmLabel: 'Add the plan' });
         if (!yes) return;
         await runPlanSteps(button, status, [
-          ['Saving a backup', () => backend.restore(snapshot())],
+          ['Downloading a backup copy', () => downloadCopy('before-java-plan')],
           ['Adding the plan', () => addJavaPlan()],
         ], 'Java plan added. Reloading…');
       },
