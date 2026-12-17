@@ -6,6 +6,7 @@ import { backend } from './backend.js';
 import { allPhotoNames, snapshot, uploadPhoto } from './store.js';
 import { notifyBox } from './notifyView.js';
 import { calendarBox } from './calendarView.js';
+import { addJavaPlan, planAdded, planCounts, removeJavaPlan } from './javaPlan.js';
 
 const when = (iso) => {
   const date = new Date(iso);
@@ -64,6 +65,38 @@ function downloadBox() {
         setTimeout(() => URL.revokeObjectURL(link.href), 5000);
       },
     }, icon('download'), 'Download data file'))));
+}
+
+/* ---------- Java Job Plan 2027 ---------- */
+
+function javaPlanBox() {
+  const counts = planCounts();
+  if (planAdded()) {
+    return boxSection('Java Job Plan 2027', h('div', { class: 'box-body stack-sm' },
+      h('p', {}, 'The plan is in your tracker: the goal "Get hired as a Java backend developer", the Wallet API and Spring AI projects, its courses in Learning, and a task for every study day.'),
+      h('p', { class: 'muted' }, 'Removing it deletes only what the plan added, including the ticks you made on those tasks. Your own entries stay.'),
+      h('div', { class: 'btn-row' }, h('button', {
+        class: 'btn btn-danger', type: 'button',
+        onclick: async () => {
+          const yes = await confirmDialog({ title: 'Remove the Java plan?', message: 'Its goal, 2 projects, courses and tasks are deleted, including any ticks on them. A backup is saved first, under "Before a restore".', confirmLabel: 'Remove', danger: true });
+          if (!yes) return;
+          try { await backend.restore(snapshot()); await removeJavaPlan(); reloadSoon('Java plan removed. Reloading…'); } catch (error) { toast(`Not removed: ${error.message}`, true); }
+        },
+      }, 'Remove the Java plan'))));
+  }
+  return boxSection('Java Job Plan 2027', h('div', { class: 'box-body stack-sm' },
+    h('p', {}, `Adds your plan to get hired by 1 June 2027: one goal with ${counts.milestones} milestones, the Wallet API and Spring AI projects, ${counts.courses} courses in Learning, and ${counts.tasks} tasks spread over ${counts.weeks} weeks, Sunday to Thursday, starting Sunday 20 December.`),
+    h('p', { class: 'muted' }, 'A backup of everything you have now is saved first, under "Before a restore". You can remove the plan again from here.'),
+    h('div', { class: 'btn-row' }, h('button', {
+      class: 'btn btn-primary', type: 'button',
+      onclick: async (event) => {
+        const button = event.currentTarget;
+        const yes = await confirmDialog({ title: 'Add the Java plan?', message: `${counts.tasks} tasks, ${counts.courses} courses, 2 projects and a goal will be added. A backup is saved first.`, confirmLabel: 'Add the plan' });
+        if (!yes) return;
+        button.disabled = true;
+        try { await backend.restore(snapshot()); await addJavaPlan(); reloadSoon('Java plan added. Reloading…'); } catch (error) { button.disabled = false; toast(`Not added: ${error.message}`, true); }
+      },
+    }, 'Add the Java plan'))));
 }
 
 /* ---------- Restore ---------- */
@@ -179,7 +212,7 @@ function importBox() {
 export function settingsPage() {
   const body = h('div', { class: 'stack' }, h('p', { class: 'muted' }, 'Loading…'));
   backend.listBackups()
-    .then((backups) => body.replaceChildren(accountBox(), notifyBox(), calendarBox(), importBox() || '', downloadBox(), restoreBox(backups)))
+    .then((backups) => body.replaceChildren(accountBox(), javaPlanBox(), notifyBox(), calendarBox(), importBox() || '', downloadBox(), restoreBox(backups)))
     .catch((error) => body.replaceChildren(accountBox(), h('div', { class: 'box blankslate' }, h('h3', {}, 'Settings could not load'), h('p', {}, error.message))));
   return [
     h('div', { class: 'subhead' }, h('div', { class: 'subhead-text' }, h('h1', {}, 'Settings'), h('p', {}, 'Your account, your backups, and moving your data.'))),
