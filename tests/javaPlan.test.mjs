@@ -28,11 +28,26 @@ test('course tasks link to a real course and the goal; project tasks link to a p
   const projectIds = new Set(built.projects.map((p) => p.id));
   for (const task of built.tasks) {
     assert.ok(task.goalId === built.goal.id || projectIds.has(task.projectId), task.title);
-    if (task.notes) assert.match(task.notes, /^https?:\/\//m);
+    if (/\((Must do|Do after)\)/.test(task.notes)) assert.match(task.notes, /^https?:\/\//m);
   }
   assert.equal(built.courses.length, 29);
   assert.equal(built.goal.milestones.length, 7);
   assert.equal(built.goal.targetDate, '2027-06-01');
+});
+
+test('NeetCode names all 150 problems once, two a day, then 70 timed redos', () => {
+  const { tasks } = plan.buildPlan();
+  const neet = tasks.filter((task) => task.title.startsWith('NeetCode #'));
+  const names = neet.flatMap((task) => task.title.split(': ').slice(1).join(': ').split(' + '));
+  assert.equal(names.length, 150);
+  assert.equal(new Set(names).size, 150);
+  assert.equal(neet[0].date, '2026-12-27');
+  assert.equal(neet.at(-1).date, '2027-04-08');
+  const redo = tasks.filter((task) => task.title.startsWith('Timed redo: '));
+  const redoNames = redo.flatMap((task) => task.title.slice('Timed redo: '.length).split(' + '));
+  assert.equal(new Set(redoNames).size, 70);
+  for (const name of redoNames) assert.ok(names.includes(name), `${name} is redone but never learned`);
+  assert.ok(!tasks.some((task) => /small programs|small exercises|practice queries/.test(task.title) && !task.notes.includes('1.')));
 });
 
 test('adding the plan saves it once and refuses a second time', async () => {
